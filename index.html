@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moonbyte Collection — Aksesoris Kalung &amp; Cincin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0a0a0b;
+    --black-2:#141013;
+    --panel:#1a1417;
+    --card:#1d1518;
+    --line:#3a2226;
+    --red:#a8192c;
+    --red-2:#7a0f1f;
+    --red-glow:#c92438;
+    --gold:#c8a24a;
+    --gold-soft:#a98a45;
+    --cream:#f3ece2;
+    --muted:#a99a95;
+    --font-display:'Playfair Display', serif;
+    --font-body:'Jost', sans-serif;
+    --radius:2px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--black);
+    color:var(--cream);
+    font-family:var(--font-body);
+    font-weight:300;
+    letter-spacing:.02em;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none;}
+  img{display:block;max-width:100%;}
+  h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;letter-spacing:.01em;}
+
+  /* ===== Layout ===== */
+  .app{display:flex;min-height:100vh;}
+  .sidebar{
+    width:230px;flex-shrink:0;background:linear-gradient(180deg,var(--black-2),var(--black));
+    border-right:1px solid var(--line);
+    position:fixed;top:0;left:0;height:100vh;z-index:60;
+    display:flex;flex-direction:column;padding:28px 22px;
+    transition:transform .35s ease;
+  }
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:36px;}
+  .brand-mark{
+    width:38px;height:38px;border:1px solid var(--gold);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-family:var(--font-display);
+    color:var(--gold);font-size:16px;flex-shrink:0;
+  }
+  .brand-name{font-family:var(--font-display);font-size:16px;letter-spacing:.06em;line-height:1.15;}
+  .brand-name span{display:block;font-family:var(--font-body);font-size:9px;letter-spacing:.28em;color:var(--muted);margin-top:3px;}
+
+  nav.main-nav{display:flex;flex-direction:column;gap:2px;margin-top:6px;}
+  nav.main-nav a{
+    padding:13px 12px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);border-left:2px solid transparent;transition:.25s;
+  }
+  nav.main-nav a:hover, nav.main-nav a.active{color:var(--cream);border-left-color:var(--red);background:rgba(168,25,44,.08);}
+
+  .sidebar-foot{margin-top:auto;padding-top:18px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted);letter-spacing:.08em;line-height:1.7;}
+  .sidebar-foot b{color:var(--gold);}
+
+  .main{flex:1;margin-left:230px;min-width:0;}
+
+  .menu-toggle{
+    display:none;position:fixed;top:16px;left:16px;z-index:70;width:42px;height:42px;
+    background:var(--black-2);border:1px solid var(--line);align-items:center;justify-content:center;
+    flex-direction:column;gap:5px;cursor:pointer;
+  }
+  .menu-toggle span{width:18px;height:1px;background:var(--cream);}
+
+  /* ===== Topbar ===== */
+  .topbar{
+    position:sticky;top:0;z-index:50;background:rgba(10,10,11,.88);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:18px;padding:16px 30px;
+  }
+  .search-wrap{flex:1;max-width:520px;position:relative;}
+  .search-wrap input{
+    width:100%;background:var(--panel);border:1px solid var(--line);color:var(--cream);
+    padding:11px 42px 11px 16px;font-family:var(--font-body);font-size:13px;letter-spacing:.03em;
+    outline:none;transition:border-color .2s;
+  }
+  .search-wrap input:focus{border-color:var(--gold);}
+  .search-wrap button{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;
+    color:var(--gold);cursor:pointer;width:30px;height:30px;
+  }
+  .search-results{
+    position:absolute;top:110%;left:0;right:0;background:var(--panel);border:1px solid var(--line);
+    max-height:280px;overflow-y:auto;z-index:80;display:none;
+  }
+  .search-results.show{display:block;}
+  .search-results div{padding:10px 14px;font-size:12.5px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;justify-content:space-between;}
+  .search-results div:hover{background:rgba(168,25,44,.12);color:var(--gold);}
+  .search-empty{padding:12px 14px;font-size:12px;color:var(--muted);}
+
+  .topbar-right{display:flex;align-items:center;gap:16px;margin-left:auto;}
+  .cart-btn{
+    position:relative;background:var(--panel);border:1px solid var(--gold-soft);color:var(--gold);
+    width:42px;height:42px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .cart-badge{
+    position:absolute;top:-7px;right:-7px;background:var(--red);color:#fff;font-size:10px;
+    width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;
+  }
+
+  /* ===== Hero welcome ===== */
+  .hero{
+    position:relative;min-height:78vh;display:flex;align-items:center;justify-content:center;
+    padding:80px 24px;overflow:hidden;text-align:center;
+  }
+  .hero-bg{
+    position:absolute;inset:0;background:
+      radial-gradient(circle at 20% 20%, rgba(168,25,44,.22), transparent 45%),
+      radial-gradient(circle at 80% 75%, rgba(200,162,74,.14), transparent 50%),
+      repeating-linear-gradient(135deg, rgba(200,162,74,.05) 0 2px, transparent 2px 26px),
+      linear-gradient(180deg,#0a0a0b,#160f12 55%,#0a0a0b);
+    filter:blur(1px);
+  }
+  .hero-bg::after{
+    content:'';position:absolute;inset:0;
+    background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><g fill="none" stroke="%23c8a24a" stroke-opacity="0.06" stroke-width="1"><circle cx="110" cy="110" r="70"/><circle cx="110" cy="110" r="40"/><path d="M110 40 L110 180 M40 110 L180 110"/></g></svg>');
+    background-size:220px 220px;opacity:.5;
+  }
+  .hero-inner{position:relative;z-index:3;max-width:760px;will-change:transform;}
+  .hero-shopname{
+    font-family:var(--font-display);font-weight:700;color:var(--gold);
+    font-size:clamp(34px,6vw,58px);letter-spacing:.06em;text-transform:uppercase;
+    margin-bottom:22px;display:block;text-shadow:0 3px 22px rgba(0,0,0,.75);
+  }
+  .hero-inner h1{font-size:13.5px;font-weight:400;color:var(--cream);margin-bottom:16px;line-height:1.9;text-shadow:0 2px 18px rgba(0,0,0,.7);letter-spacing:.02em;font-family:var(--font-body);}
+  .hero-inner p{font-size:13.5px;line-height:1.9;color:#e9dfd6;margin-bottom:16px;text-shadow:0 2px 12px rgba(0,0,0,.65);}
+  .hero-tagline{
+    font-family:var(--font-display);font-style:italic;color:var(--gold);font-size:13.5px;
+    letter-spacing:.05em;margin:24px 0;text-shadow:0 2px 12px rgba(0,0,0,.7);
+  }
+  .hero-cta{display:inline-block;margin-top:8px;border:1px solid var(--gold);color:var(--gold);
+    padding:13px 34px;font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;transition:.3s;}
+  .hero-cta:hover{background:var(--gold);color:#0a0a0b;}
+
+  @keyframes floaty{0%{transform:translateY(0);}50%{transform:translateY(-10px);}100%{transform:translateY(0);}}
+  .hero-inner{animation:floaty 6s ease-in-out infinite;}
+
+  /* ===== Section heading ===== */
+  .section-head{padding:56px 30px 20px;text-align:center;}
+  .section-head .eyebrow{color:var(--red-glow);font-size:11px;letter-spacing:.3em;text-transform:uppercase;}
+  .section-head h2{font-size:clamp(22px,3vw,30px);margin-top:10px;color:var(--cream);}
+  .section-head .rule{width:60px;height:1px;background:var(--gold);margin:16px auto 0;}
+
+  /* ===== Hero banner slider ===== */
+  .slider-section{padding:10px 0 40px;}
+  .slider-wrap{position:relative;max-width:1100px;margin:0 auto;padding:0 60px;}
+  .slider-track{display:flex;overflow:hidden;border:1px solid var(--line);}
+  .slide{
+    min-width:100%;display:flex;align-items:stretch;background:var(--panel);cursor:pointer;
+  }
+  .slide-img{width:44%;aspect-ratio:1/1;overflow:hidden;flex-shrink:0;}
+  .slide-img img{width:100%;height:100%;object-fit:cover;}
+  .slide-info{padding:34px;display:flex;flex-direction:column;justify-content:center;gap:10px;}
+  .slide-info .tag{color:var(--gold);font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;}
+  .slide-info h3{font-size:24px;color:var(--cream);}
+  .slide-info .price{color:var(--red-glow);font-size:16px;font-family:var(--font-display);}
+  .slide-info span.hint{font-size:11px;color:var(--muted);letter-spacing:.05em;}
+  .slider-btn{
+    position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;
+    background:var(--panel);border:1px solid var(--gold-soft);color:var(--gold);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;font-size:16px;
+  }
+  .slider-btn.prev{left:0;}
+  .slider-btn.next{right:0;}
+  .slider-dots{display:flex;justify-content:center;gap:8px;margin-top:16px;}
+  .slider-dots span{width:7px;height:7px;border-radius:50%;background:var(--line);cursor:pointer;}
+  .slider-dots span.active{background:var(--gold);}
+
+  /* ===== Promo banner ===== */
+  .promo-banner{
+    max-width:1100px;margin:0 auto 10px;padding:16px 26px;border:1px dashed var(--gold-soft);
+    display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:center;align-items:center;
+    font-size:12px;color:var(--gold);letter-spacing:.04em;text-align:center;
+  }
+  .promo-banner b{color:var(--cream);}
+
+  /* ===== Catalog ===== */
+  .catalog-section{padding:20px 30px 30px;}
+  .catalog-grid{
+    max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:26px;
+  }
+  .product-card{
+    position:relative;background:var(--card);border:1px solid var(--line);cursor:pointer;
+    transition:transform .25s,border-color .25s;
+  }
+  .product-card::before,.product-card::after{
+    content:'';position:absolute;width:16px;height:16px;border:1px solid var(--gold);opacity:0;transition:.3s;
+  }
+  .product-card::before{top:6px;left:6px;border-right:none;border-bottom:none;}
+  .product-card::after{bottom:6px;right:6px;border-left:none;border-top:none;}
+  .product-card:hover{transform:translateY(-4px);border-color:var(--red-2);}
+  .product-card:hover::before,.product-card:hover::after{opacity:1;}
+  .product-thumb{width:100%;aspect-ratio:1/1;overflow:hidden;border-bottom:1px solid var(--line);}
+  .product-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .4s;}
+  .product-card:hover .product-thumb img{transform:scale(1.06);}
+  .product-info{padding:16px 16px 18px;}
+  .product-info .cat{font-size:9.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;}
+  .product-info h4{font-size:14.5px;margin:8px 0 6px;color:var(--cream);line-height:1.3;min-height:36px;}
+  .product-info .price{color:var(--red-glow);font-family:var(--font-display);font-size:14px;}
+  .product-info .unit{color:var(--muted);font-size:10.5px;}
+  .add-btn{
+    margin-top:12px;width:100%;background:none;border:1px solid var(--gold-soft);color:var(--gold);
+    padding:9px 0;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:.25s;
+  }
+  .add-btn:hover{background:var(--gold);color:#0a0a0b;}
+
+  @media(max-width:1080px){.catalog-grid{grid-template-columns:repeat(3,1fr);}}
+  @media(max-width:780px){.catalog-grid{grid-template-columns:repeat(2,1fr);gap:16px;}}
+  @media(max-width:460px){.catalog-grid{grid-template-columns:repeat(2,1fr);gap:12px;}}
+
+  /* ===== Order section ===== */
+  .order-section{padding:30px 30px 70px;}
+  .order-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.1fr .9fr;gap:34px;}
+  .panel-box{background:var(--panel);border:1px solid var(--line);padding:30px;}
+  .panel-box h3{font-size:16px;color:var(--gold);margin-bottom:18px;letter-spacing:.05em;}
+  label.field-label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;margin-top:16px;}
+  .form-input, .form-textarea{
+    width:100%;background:var(--black-2);border:1px solid var(--line);color:var(--cream);
+    padding:12px 14px;font-family:var(--font-body);font-size:13.5px;outline:none;
+  }
+  .form-input:focus,.form-textarea:focus{border-color:var(--gold);}
+  .cart-list{margin-top:16px;border-top:1px solid var(--line);}
+  .cart-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:12.5px;gap:10px;}
+  .cart-row .qty-controls{display:flex;align-items:center;gap:8px;}
+  .qty-controls button{background:var(--black-2);border:1px solid var(--line);color:var(--cream);width:22px;height:22px;cursor:pointer;}
+  .cart-empty{padding:22px 0;text-align:center;color:var(--muted);font-size:12.5px;}
+  .cart-summary{margin-top:14px;font-size:12.5px;display:flex;justify-content:space-between;padding:6px 0;color:var(--muted);}
+  .cart-summary.total{color:var(--cream);font-size:15px;font-family:var(--font-display);border-top:1px solid var(--line);margin-top:8px;padding-top:12px;}
+  .reset-cart{margin-top:12px;background:none;border:1px solid var(--red-2);color:var(--red-glow);padding:9px 16px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;}
+
+  .pay-options{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px;}
+  .pay-option{
+    border:1px solid var(--line);background:var(--black-2);padding:12px;display:flex;align-items:center;gap:10px;
+    cursor:pointer;font-size:12px;transition:.2s;
+  }
+  .pay-option.active{border-color:var(--gold);background:rgba(200,162,74,.08);}
+  .pay-logo{width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;letter-spacing:.02em;flex-shrink:0;color:#fff;}
+  .logo-cash{background:#4c8c4a;}
+  .logo-qris{background:#00274d;}
+  .logo-dana{background:#118eea;}
+  .logo-gopay{background:#00aa5b;}
+
+  .pay-detail{margin-top:16px;border:1px solid var(--line);padding:16px;font-size:12.5px;background:var(--black-2);display:none;}
+  .pay-detail.show{display:block;}
+  .pay-detail .num{color:var(--gold);font-family:var(--font-display);font-size:15px;letter-spacing:.03em;}
+  .pay-detail img{width:170px;margin:14px auto 8px;border:1px solid var(--line);}
+  .copy-btn{margin-left:8px;font-size:10px;border:1px solid var(--gold-soft);color:var(--gold);background:none;padding:3px 8px;cursor:pointer;}
+  .verify-check{display:flex;align-items:flex-start;gap:8px;margin-top:14px;font-size:11.5px;color:var(--muted);}
+  .note-box{margin-top:16px;font-size:11px;color:var(--red-glow);border-left:2px solid var(--red);padding:8px 12px;background:rgba(168,25,44,.06);}
+  .submit-btn{
+    margin-top:22px;width:100%;background:var(--red);border:none;color:#fff;padding:15px 0;
+    font-size:12px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;transition:.25s;
+  }
+  .submit-btn:hover{background:var(--red-2);}
+  .submit-btn:disabled{background:var(--line);color:var(--muted);cursor:not-allowed;}
+
+  @media(max-width:900px){.order-grid{grid-template-columns:1fr;}}
+
+  /* ===== Contact ===== */
+  .contact-section{padding:20px 30px 70px;background:linear-gradient(180deg,transparent,var(--black-2));}
+  .contact-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+  .contact-card{border:1px solid var(--line);padding:26px 20px;text-align:center;transition:.25s;}
+  .contact-card:hover{border-color:var(--gold);transform:translateY(-3px);}
+  .contact-card .ic{font-size:22px;color:var(--gold);margin-bottom:12px;}
+  .contact-card h4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--cream);margin-bottom:8px;}
+  .contact-card p{font-size:12px;color:var(--muted);line-height:1.6;}
+  @media(max-width:900px){.contact-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:480px){.contact-grid{grid-template-columns:1fr;}}
+
+  footer{padding:30px;text-align:center;font-size:11px;color:var(--muted);border-top:1px solid var(--line);letter-spacing:.06em;}
+  footer b{color:var(--gold);}
+
+  /* ===== Modal ===== */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(5,4,5,.82);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;z-index:100;padding:20px;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal-box{
+    background:var(--panel);border:1px solid var(--gold-soft);max-width:640px;width:100%;
+    max-height:88vh;overflow-y:auto;position:relative;padding:0;
+  }
+  .modal-close{
+    position:absolute;top:12px;right:14px;background:none;border:none;color:var(--muted);
+    font-size:20px;cursor:pointer;z-index:5;
+  }
+  .modal-close:hover{color:var(--gold);}
+  .pd-img{width:100%;aspect-ratio:1/1;overflow:hidden;}
+  .pd-img img{width:100%;height:100%;object-fit:cover;}
+  .pd-body{padding:26px 28px 30px;}
+  .pd-body .cat{color:var(--gold);font-size:10.5px;letter-spacing:.25em;text-transform:uppercase;}
+  .pd-body h3{font-size:22px;margin:10px 0 8px;color:var(--cream);}
+  .pd-body .price{color:var(--red-glow);font-family:var(--font-display);font-size:17px;margin-bottom:14px;}
+  .pd-body p.desc{font-size:13px;line-height:1.85;color:#dcd1c8;margin-bottom:20px;}
+  .pd-qty{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+  .pd-qty button{width:30px;height:30px;background:var(--black-2);border:1px solid var(--line);color:var(--cream);cursor:pointer;}
+
+  .cart-modal .modal-box{max-width:460px;}
+  .cart-modal .pd-body{padding:30px 26px;}
+
+  /* Cart drawer content reuse */
+  .cd-row{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0;}
+  .cd-row img{width:56px;height:56px;object-fit:cover;flex-shrink:0;border:1px solid var(--line);}
+  .cd-info{flex:1;font-size:12px;}
+  .cd-info .nm{color:var(--cream);margin-bottom:3px;}
+  .cd-info .pr{color:var(--red-glow);font-size:11.5px;}
+  .cd-remove{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;}
+  .cd-remove:hover{color:var(--red-glow);}
+
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-track{background:var(--black);}
+  ::-webkit-scrollbar-thumb{background:var(--line);}
+
+  @media(max-width:980px){
+    .sidebar{transform:translateX(-100%);}
+    .sidebar.open{transform:translateX(0);}
+    .main{margin-left:0;}
+    .menu-toggle{display:flex;}
+    .topbar{padding:14px 16px 14px 66px;}
+    .slide-info{padding:20px;}
+    .slide-img{width:40%;}
+  }
+  @media(max-width:560px){
+    .slide{flex-direction:column;}
+    .slide-img{width:100%;}
+    .slider-wrap{padding:0 44px;}
+  }
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <div class="brand-name">MOONBYTE<span>COLLECTION</span></div>
+    </div>
+    <nav class="main-nav" id="mainNav">
+      <a href="#beranda" class="nav-link active">Beranda</a>
+      <a href="#kalung" class="nav-link">Kalung</a>
+      <a href="#cincin" class="nav-link">Cincin</a>
+      <a href="#pesan" class="nav-link">Cara Pesan</a>
+      <a href="#kontak" class="nav-link">Kontak</a>
+    </nav>
+    <div class="sidebar-foot">
+      Express Your Style.<br><b>Break The Rules.</b><br>Own The Look.
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="Cari produk, misal: Y2K Necklace...">
+        <button id="searchBtn">&#128269;</button>
+        <div class="search-results" id="searchResults"></div>
+      </div>
+      <div class="topbar-right">
+        <div class="cart-btn" id="cartBtn">&#128092;<span class="cart-badge" id="cartBadge">0</span></div>
+      </div>
+    </header>
+
+    <!-- HERO / WELCOME -->
+    <section class="hero" id="beranda">
+      <div class="hero-bg"></div>
+      <div class="hero-inner" id="heroInner">
+        <span class="hero-shopname">Moonbyte Collection</span>
+        <h1>Kami menghadirkan koleksi kalung, cincin, dan aksesoris pilihan yang dirancang untuk melengkapi penampilanmu dengan sentuhan modern, dan penuh karakter.</h1>
+        <p>Dari detail rantai metalik, motif Y2K, hingga desain yang terinspirasi era 2000-an, setiap produk dipilih untuk membantu kamu mengekspresikan diri tanpa batas.</p>
+        <p>Temukan aksesoris yang sesuai dengan gayamu, bangun identitasmu, dan jadikan setiap outfit lebih standout.</p>
+        <div class="hero-tagline">Express Your Style. Break The Rules. Own The Look.</div>
+        <p>Selamat berbelanja dan temukan aksesoris favoritmu hanya di Moonbyte Collection!</p>
+        <a href="#kalung" class="hero-cta">Lihat Katalog</a>
+      </div>
+    </section>
+
+    <!-- HERO BANNER SLIDER -->
+    <section class="slider-section">
+      <div class="section-head" style="padding-top:0;">
+        <span class="eyebrow">Rekomendasi</span>
+        <h2>Produk Pilihan Minggu Ini</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="slider-wrap">
+        <div class="slider-btn prev" id="prevSlide">&#8249;</div>
+        <div class="slider-btn next" id="nextSlide">&#8250;</div>
+        <div class="slider-track" id="sliderTrack"></div>
+      </div>
+      <div class="slider-dots" id="sliderDots"></div>
+    </section>
+
+    <div class="promo-banner">
+      <span>&#10022; Beli <b>3 pcs</b> dapat diskon <b>10%</b></span>
+      <span>&#10022; Beli <b>5 pcs</b> atau lebih dapat diskon <b>15%</b></span>
+      <span>&#10022; Gratis pouch cantik untuk setiap pemesanan Couple Set</span>
+    </div>
+
+    <!-- KALUNG -->
+    <section class="catalog-section" id="kalung">
+      <div class="section-head">
+        <span class="eyebrow">Kategori</span>
+        <h2>Kalung / Necklace</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="catalog-grid" id="grid-necklace"></div>
+    </section>
+
+    <!-- CINCIN -->
+    <section class="catalog-section" id="cincin">
+      <div class="section-head">
+        <span class="eyebrow">Kategori</span>
+        <h2>Cincin / Ring</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="catalog-grid" id="grid-ring"></div>
+    </section>
+
+    <!-- ORDER FORM -->
+    <section class="order-section" id="pesan">
+      <div class="section-head">
+        <span class="eyebrow">Cara Pesan</span>
+        <h2>Formulir Pemesanan</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="order-grid">
+        <div class="panel-box">
+          <h3>Keranjang &amp; Data Pemesan</h3>
+          <div class="cart-list" id="orderCartList"></div>
+          <div class="cart-summary"><span>Subtotal</span><span id="sumSubtotal">Rp0</span></div>
+          <div class="cart-summary"><span id="discLabel">Diskon</span><span id="sumDiscount">Rp0</span></div>
+          <div class="cart-summary total"><span>Total</span><span id="sumTotal">Rp0</span></div>
+          <button class="reset-cart" id="resetCartBtn">Reset Keranjang</button>
+
+          <label class="field-label">Nama Lengkap</label>
+          <input class="form-input" id="custName" placeholder="Nama pemesan">
+          <label class="field-label">Alamat Lengkap</label>
+          <textarea class="form-textarea" id="custAddress" rows="3" placeholder="Alamat pengiriman"></textarea>
+          <label class="field-label">No. HP / WhatsApp</label>
+          <input class="form-input" id="custPhone" placeholder="08xxxxxxxxxx">
+        </div>
+
+        <div class="panel-box">
+          <h3>Metode Pembayaran</h3>
+          <div class="pay-options">
+            <div class="pay-option" data-method="cash"><div class="pay-logo logo-cash">CASH</div>Cash / COD</div>
+            <div class="pay-option" data-method="qris"><div class="pay-logo logo-qris">QRIS</div>QRIS</div>
+            <div class="pay-option" data-method="dana"><div class="pay-logo logo-dana">DANA</div>DANA</div>
+            <div class="pay-option" data-method="gopay"><div class="pay-logo logo-gopay">GO</div>GoPay</div>
+          </div>
+
+          <div class="pay-detail" id="detail-cash">
+            Pembayaran dilakukan secara tunai saat barang diterima / diambil.
+          </div>
+          <div class="pay-detail" id="detail-qris">
+            Silakan pindai (scan) kode QRIS berikut untuk menyelesaikan pembayaran:
+            <!-- Ganti gambar QRIS ini dengan kode QRIS asli toko -->
+            <img src="QRISMOONBYTE.jpeg" alt="QRIS Moonbyte Collection">
+            <div style="text-align:center;color:var(--muted);font-size:11px;">a.n. Krista Sekar Ayu</div>
+          </div>
+          <div class="pay-detail" id="detail-dana">
+            Transfer ke DANA nomor <span class="num">085703635357</span><button class="copy-btn" data-copy="085703635357">Salin</button><br>
+            a.n. <b>Krista Sekar Ayu</b>
+          </div>
+          <div class="pay-detail" id="detail-gopay">
+            Transfer ke GoPay nomor <span class="num">085703635357</span><button class="copy-btn" data-copy="085703635357">Salin</button><br>
+            a.n. <b>Krista Sekar Ayu</b>
+          </div>
+
+          <label class="verify-check" id="verifyWrap" style="display:none;">
+            <input type="checkbox" id="verifyCheck">
+            <span>Saya sudah melakukan pembayaran / memilih metode Cash dan siap mengirim bukti pembayaran melalui WhatsApp.</span>
+          </label>
+
+          <div class="note-box">Catatan: Sertakan bukti pembayaran ke WhatsApp bersamaan dengan mengirimkan formulir pemesanan produk.</div>
+
+          <button class="submit-btn" id="submitOrder" disabled>Kirim Pesanan via WhatsApp</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="contact-section" id="kontak">
+      <div class="section-head">
+        <span class="eyebrow">Hubungi Kami</span>
+        <h2>Kontak Moonbyte Collection</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="contact-grid">
+        <a class="contact-card" href="https://wa.me/6285703635357" target="_blank" rel="noopener">
+          <div class="ic">&#128241;</div><h4>WhatsApp</h4><p>085703635357</p>
+        </a>
+        <a class="contact-card" href="https://instagram.com/rissrry" target="_blank" rel="noopener">
+          <div class="ic">&#128247;</div><h4>Instagram</h4><p>@rissrry</p>
+        </a>
+        <a class="contact-card" href="mailto:kristaayuuuu@gmail.com">
+          <div class="ic">&#9993;</div><h4>Email</h4><p>kristaayuuuu@gmail.com</p>
+        </a>
+        <div class="contact-card">
+          <div class="ic">&#128205;</div><h4>Alamat Toko</h4><p>Jl. Trunojoyo No.40</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>&copy; 2026 <b>Moonbyte Collection</b> — Express Your Style. Break The Rules. Own The Look.</footer>
+  </div>
+</div>
+
+<!-- Product Detail Modal -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal-box">
+    <button class="modal-close" id="closeProductModal">&times;</button>
+    <div class="pd-img"><img id="pdImg" src="" alt=""></div>
+    <div class="pd-body">
+      <span class="cat" id="pdCat"></span>
+      <h3 id="pdName"></h3>
+      <div class="price" id="pdPrice"></div>
+      <p class="desc" id="pdDesc"></p>
+      <div class="pd-qty">
+        <button id="pdMinus">-</button>
+        <span id="pdQtyVal">1</span>
+        <button id="pdPlus">+</button>
+      </div>
+      <button class="add-btn" id="pdAddBtn">Tambah ke Keranjang</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cart Modal -->
+<div class="modal-overlay cart-modal" id="cartModal">
+  <div class="modal-box">
+    <button class="modal-close" id="closeCartModal">&times;</button>
+    <div class="pd-body">
+      <h3 style="margin-bottom:16px;">Keranjang Belanja</h3>
+      <div id="cartModalList"></div>
+      <div class="cart-summary total" style="margin-top:14px;"><span>Total</span><span id="cartModalTotal">Rp0</span></div>
+      <a href="#pesan" class="hero-cta" id="cartModalCheckout" style="display:block;text-align:center;margin-top:18px;">Lanjutkan ke Pemesanan</a>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ DATA PRODUK ============ */
+const products = [
+  {id:'sadie', name:'Sadie Ring', category:'ring', catLabel:'Cincin', price:20000, unit:'/pcs',
+   img:'sadiering.jpeg',
+   desc:'Sadie Ring menghadirkan lekuk minimalis dengan finishing metalik halus, cocok dipakai harian maupun ditumpuk dengan cincin lain untuk gaya layered yang effortless.'},
+  {id:'jungleheart', name:'Jungle Heart (Couple Ring)', category:'ring', catLabel:'Cincin', price:50000, unit:'/2pcs',
+   img:'jungleheart.jpeg',
+   desc:'Sepasang cincin bertema hati dengan sentuhan liar ala jungle, didesain khusus untuk kamu dan pasangan agar tampil serasi dengan karakter yang berani.'},
+  {id:'heartstar', name:'Rings Heart and Star (Couple Ring)', category:'ring', catLabel:'Cincin', price:50000, unit:'/2pcs',
+   img:'ringsheartandstar.jpeg',
+   desc:'Perpaduan motif hati dan bintang dalam satu set cincin pasangan, melambangkan cinta yang selalu bersinar. Bahan anti karat, nyaman dipakai sehari-hari.'},
+  {id:'steellocket', name:'Steel Locket Necklace', category:'necklace', catLabel:'Kalung', price:40000, unit:'/pcs',
+   img:'steellocketnecklace.jpeg',
+   desc:'Kalung locket berbahan stainless steel dengan liontin yang bisa dibuka, elegan dan tahan lama — cocok menyimpan foto atau kenangan spesialmu.'},
+  {id:'lockcol', name:'Locket Necklace Collection', category:'necklace', catLabel:'Kalung', price:40000, unit:'/pcs',
+   img:'locketnecklacecollection.jpeg',
+   desc:'Koleksi kalung locket dengan berbagai varian ukiran vintage, memberi sentuhan klasik namun tetap relevan untuk gaya kekinian.'},
+  {id:'pastalmagic', name:'Pastal Magic Heart Necklace (Star and Moon)', category:'necklace', catLabel:'Kalung', price:50000, unit:'/2pcs',
+   img:'pastalmagicheartnecklace(starandmoon).jpeg',
+   desc:'Set kalung pasangan dengan liontin hati, bintang, dan bulan bertema pastel magic — melambangkan ikatan yang saling melengkapi satu sama lain.'},
+  {id:'y2knecklace', name:'Y2K Necklace', category:'necklace', catLabel:'Kalung', price:25000, unit:'/pcs',
+   img:'y2knecklace.jpeg',
+   desc:'Bawa kembali nostalgia era 2000-an dengan kalung rantai metalik bold ini, statement piece favorit untuk outfit bertema retro-futuristik.'},
+  {id:'depopwomen', name:"Depop Women's Jewelry", category:'necklace', catLabel:'Kalung', price:20000, unit:'/pcs',
+   img:'depopwomensjewelry.jpeg',
+   desc:'Terinspirasi dari gaya thrift-fashion ala Depop, kalung ini punya karakter unik dan eklektik yang pas untuk kamu yang suka tampil beda.'},
+  {id:'gothicred', name:'Gothic Red Ring', category:'ring', catLabel:'Cincin', price:15000, unit:'/pcs',
+   img:'gothicredring.jpg',
+   desc:'Cincin bertema gothic dengan aksen merah gelap yang dramatis, memberi kesan misterius dan penuh karakter pada setiap penampilan.'},
+  {id:'kpopgothic', name:'Kpop Gothic Y2K Vintage Ring', category:'ring', catLabel:'Cincin', price:20000, unit:'/pcs',
+   img:'kpopgotchicy2kvintagering.jpeg',
+   desc:'Terinspirasi gaya idol K-pop dengan sentuhan gothic vintage era Y2K, cincin ini jadi pilihan tepat untuk melengkapi outfit konser atau harian.'},
+  {id:'basicring', name:'Basic Ring', category:'ring', catLabel:'Cincin', price:15000, unit:'/pcs',
+   img:'basicring.jpeg',
+   desc:'Desain simpel dan minimalis, Basic Ring cocok dipakai sendiri maupun dipadukan dengan cincin statement lain untuk tampilan yang lebih personal.'}
+];
+const heroSlideIds = ['jungleheart','y2knecklace','gothicred','kpopgothic'];
+
+/* ============ RENDER CATALOG ============ */
+function formatRp(n){return 'Rp' + n.toLocaleString('id-ID');}
+
+function renderGrid(){
+  const gridN = document.getElementById('grid-necklace');
+  const gridR = document.getElementById('grid-ring');
+  products.forEach(p=>{
+    const card = document.createElement('div');
+    card.className='product-card';
+    card.dataset.id=p.id;
+    card.innerHTML = `
+      <div class="product-thumb"><img src="${p.img}" alt="${p.name}"></div>
+      <div class="product-info">
+        <span class="cat">${p.catLabel}</span>
+        <h4>${p.name}</h4>
+        <div class="price">${formatRp(p.price)} <span class="unit">${p.unit}</span></div>
+        <button class="add-btn" data-quickadd="${p.id}">Tambah ke Keranjang</button>
+      </div>`;
+    card.addEventListener('click', (e)=>{
+      if(e.target.closest('.add-btn')) return;
+      openProductModal(p.id);
+    });
+    if(p.category==='necklace') gridN.appendChild(card); else gridR.appendChild(card);
+  });
+  document.querySelectorAll('[data-quickadd]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      addToCart(btn.dataset.quickadd, 1);
+    });
+  });
+}
+
+/* ============ HERO SLIDER ============ */
+let slideIndex = 0;
+function renderSlider(){
+  const track = document.getElementById('sliderTrack');
+  const dots = document.getElementById('sliderDots');
+  heroSlideIds.forEach((id,i)=>{
+    const p = products.find(x=>x.id===id);
+    const slide = document.createElement('div');
+    slide.className='slide';
+    slide.innerHTML = `
+      <div class="slide-img"><img src="${p.img}" alt="${p.name}"></div>
+      <div class="slide-info">
+        <span class="tag">${p.catLabel} Rekomendasi</span>
+        <h3>${p.name}</h3>
+        <div class="price">${formatRp(p.price)} ${p.unit}</div>
+        <span class="hint">Klik untuk lihat detail produk &rarr;</span>
+      </div>`;
+    slide.addEventListener('click', ()=> scrollToProduct(id));
+    track.appendChild(slide);
+    const dot = document.createElement('span');
+    if(i===0) dot.classList.add('active');
+    dot.addEventListener('click', ()=>goToSlide(i));
+    dots.appendChild(dot);
+  });
+  updateSlider();
+}
+function updateSlider(){
+  const track = document.getElementById('sliderTrack');
+  track.style.transform = `translateX(-${slideIndex*100}%)`;
+  track.style.transition = 'transform .5s ease';
+  document.querySelectorAll('#sliderDots span').forEach((d,i)=>d.classList.toggle('active', i===slideIndex));
+}
+function goToSlide(i){ slideIndex=i; updateSlider(); }
+document.getElementById('prevSlide').addEventListener('click', ()=>{
+  slideIndex = (slideIndex-1+heroSlideIds.length)%heroSlideIds.length; updateSlider();
+});
+document.getElementById('nextSlide').addEventListener('click', ()=>{
+  slideIndex = (slideIndex+1)%heroSlideIds.length; updateSlider();
+});
+setInterval(()=>{ slideIndex=(slideIndex+1)%heroSlideIds.length; updateSlider(); }, 6000);
+
+/* ============ SEARCH ============ */
+const searchInput = document.getElementById('searchInput');
+const searchResults = document.getElementById('searchResults');
+function doSearch(){
+  const q = searchInput.value.trim().toLowerCase();
+  searchResults.innerHTML='';
+  if(!q){ searchResults.classList.remove('show'); return; }
+  const matches = products.filter(p=>p.name.toLowerCase().includes(q));
+  if(matches.length===0){
+    searchResults.innerHTML = '<div class="search-empty">Produk tidak ditemukan</div>';
+  } else {
+    matches.forEach(p=>{
+      const row = document.createElement('div');
+      row.innerHTML = `<span>${p.name}</span><span>${formatRp(p.price)}</span>`;
+      row.addEventListener('click', ()=>{
+        scrollToProduct(p.id);
+        searchResults.classList.remove('show');
+        searchInput.value='';
+      });
+      searchResults.appendChild(row);
+    });
+  }
+  searchResults.classList.add('show');
+}
+searchInput.addEventListener('input', doSearch);
+searchInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') doSearch(); });
+document.getElementById('searchBtn').addEventListener('click', doSearch);
+document.addEventListener('click', (e)=>{
+  if(!e.target.closest('.search-wrap')) searchResults.classList.remove('show');
+});
+
+function scrollToProduct(id){
+  const card = document.querySelector(`.product-card[data-id="${id}"]`);
+  if(card){
+    card.scrollIntoView({behavior:'smooth', block:'center'});
+    card.style.borderColor='var(--gold)';
+    setTimeout(()=>{ card.style.borderColor='var(--line)'; }, 1800);
+  }
+}
+
+/* ============ PRODUCT MODAL ============ */
+let currentModalProduct = null;
+let currentModalQty = 1;
+function openProductModal(id){
+  const p = products.find(x=>x.id===id);
+  currentModalProduct = p;
+  currentModalQty = 1;
+  document.getElementById('pdImg').src = p.img;
+  document.getElementById('pdImg').alt = p.name;
+  document.getElementById('pdCat').textContent = p.catLabel;
+  document.getElementById('pdName').textContent = p.name;
+  document.getElementById('pdPrice').textContent = formatRp(p.price) + ' ' + p.unit;
+  document.getElementById('pdDesc').textContent = p.desc;
+  document.getElementById('pdQtyVal').textContent = currentModalQty;
+  document.getElementById('productModal').classList.add('show');
+}
+document.getElementById('closeProductModal').addEventListener('click', ()=> document.getElementById('productModal').classList.remove('show'));
+document.getElementById('pdMinus').addEventListener('click', ()=>{
+  if(currentModalQty>1) currentModalQty--;
+  document.getElementById('pdQtyVal').textContent = currentModalQty;
+});
+document.getElementById('pdPlus').addEventListener('click', ()=>{
+  currentModalQty++;
+  document.getElementById('pdQtyVal').textContent = currentModalQty;
+});
+document.getElementById('pdAddBtn').addEventListener('click', ()=>{
+  addToCart(currentModalProduct.id, currentModalQty);
+  document.getElementById('productModal').classList.remove('show');
+});
+
+/* ============ CART ============ */
+let cart = {}; // id -> qty
+function addToCart(id, qty){
+  cart[id] = (cart[id]||0) + qty;
+  updateCartUI();
+}
+function removeFromCart(id){
+  delete cart[id];
+  updateCartUI();
+}
+function changeQty(id, delta){
+  if(!cart[id]) return;
+  cart[id]+=delta;
+  if(cart[id]<=0) delete cart[id];
+  updateCartUI();
+}
+function cartCount(){ return Object.values(cart).reduce((a,b)=>a+b,0); }
+function cartTotal(){
+  return Object.entries(cart).reduce((sum,[id,qty])=>{
+    const p = products.find(x=>x.id===id);
+    return sum + p.price*qty;
+  },0);
+}
+function getDiscount(subtotal){
+  const count = cartCount();
+  if(count>=5) return {rate:0.15,label:'Diskon 15%'};
+  if(count>=3) return {rate:0.10,label:'Diskon 10%'};
+  return {rate:0,label:'Diskon'};
+}
+
+function updateCartUI(){
+  const count = cartCount();
+  document.getElementById('cartBadge').textContent = count;
+
+  // Cart modal
+  const modalList = document.getElementById('cartModalList');
+  modalList.innerHTML='';
+  if(count===0){
+    modalList.innerHTML = '<div class="cart-empty">Keranjang masih kosong.</div>';
+  } else {
+    Object.entries(cart).forEach(([id,qty])=>{
+      const p = products.find(x=>x.id===id);
+      const row = document.createElement('div');
+      row.className='cd-row';
+      row.innerHTML = `
+        <img src="${p.img}" alt="${p.name}">
+        <div class="cd-info">
+          <div class="nm">${p.name} &times; ${qty}</div>
+          <div class="pr">${formatRp(p.price*qty)}</div>
+        </div>
+        <button class="cd-remove" data-id="${id}">&times;</button>`;
+      modalList.appendChild(row);
+    });
+  }
+  document.getElementById('cartModalTotal').textContent = formatRp(cartTotal());
+  modalList.querySelectorAll('.cd-remove').forEach(b=>{
+    b.addEventListener('click', ()=> removeFromCart(b.dataset.id));
+  });
+
+  // Order section cart list
+  const orderList = document.getElementById('orderCartList');
+  orderList.innerHTML='';
+  if(count===0){
+    orderList.innerHTML = '<div class="cart-empty">Belum ada produk dipilih. Klik "Tambah ke Keranjang" pada katalog.</div>';
+  } else {
+    Object.entries(cart).forEach(([id,qty])=>{
+      const p = products.find(x=>x.id===id);
+      const row = document.createElement('div');
+      row.className='cart-row';
+      row.innerHTML = `
+        <span>${p.name}</span>
+        <div class="qty-controls">
+          <button data-act="minus" data-id="${id}">-</button>
+          <span>${qty}</span>
+          <button data-act="plus" data-id="${id}">+</button>
+        </div>
+        <span>${formatRp(p.price*qty)}</span>`;
+      orderList.appendChild(row);
+    });
+  }
+  orderList.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click', ()=> changeQty(b.dataset.id, b.dataset.act==='plus'?1:-1));
+  });
+
+  const subtotal = cartTotal();
+  const disc = getDiscount(subtotal);
+  const discAmount = Math.round(subtotal*disc.rate);
+  document.getElementById('sumSubtotal').textContent = formatRp(subtotal);
+  document.getElementById('discLabel').textContent = disc.label;
+  document.getElementById('sumDiscount').textContent = '- ' + formatRp(discAmount);
+  document.getElementById('sumTotal').textContent = formatRp(subtotal-discAmount);
+
+  checkSubmitEnabled();
+}
+
+document.getElementById('cartBtn').addEventListener('click', ()=> document.getElementById('cartModal').classList.add('show'));
+document.getElementById('closeCartModal').addEventListener('click', ()=> document.getElementById('cartModal').classList.remove('show'));
+document.getElementById('cartModalCheckout').addEventListener('click', ()=> document.getElementById('cartModal').classList.remove('show'));
+document.getElementById('resetCartBtn').addEventListener('click', ()=>{ cart={}; updateCartUI(); });
+
+/* close modals on backdrop click */
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click', (e)=>{ if(e.target===m) m.classList.remove('show'); });
+});
+
+/* ============ PAYMENT ============ */
+let selectedMethod = null;
+document.querySelectorAll('.pay-option').forEach(opt=>{
+  opt.addEventListener('click', ()=>{
+    document.querySelectorAll('.pay-option').forEach(o=>o.classList.remove('active'));
+    opt.classList.add('active');
+    selectedMethod = opt.dataset.method;
+    document.querySelectorAll('.pay-detail').forEach(d=>d.classList.remove('show'));
+    document.getElementById('detail-'+selectedMethod).classList.add('show');
+    document.getElementById('verifyWrap').style.display='flex';
+    document.getElementById('verifyCheck').checked=false;
+    checkSubmitEnabled();
+  });
+});
+document.querySelectorAll('.copy-btn').forEach(btn=>{
+  btn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    navigator.clipboard?.writeText(btn.dataset.copy);
+    btn.textContent='Tersalin!';
+    setTimeout(()=> btn.textContent='Salin', 1500);
+  });
+});
+document.getElementById('verifyCheck').addEventListener('change', checkSubmitEnabled);
+document.getElementById('custName').addEventListener('input', checkSubmitEnabled);
+document.getElementById('custAddress').addEventListener('input', checkSubmitEnabled);
+document.getElementById('custPhone').addEventListener('input', checkSubmitEnabled);
+
+function checkSubmitEnabled(){
+  const btn = document.getElementById('submitOrder');
+  const ok = cartCount()>0 &&
+    document.getElementById('custName').value.trim() &&
+    document.getElementById('custAddress').value.trim() &&
+    document.getElementById('custPhone').value.trim() &&
+    selectedMethod &&
+    document.getElementById('verifyCheck').checked;
+  btn.disabled = !ok;
+}
+
+/* ============ SUBMIT ORDER -> WHATSAPP ============ */
+document.getElementById('submitOrder').addEventListener('click', ()=>{
+  const name = document.getElementById('custName').value.trim();
+  const address = document.getElementById('custAddress').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+  const subtotal = cartTotal();
+  const disc = getDiscount(subtotal);
+  const discAmount = Math.round(subtotal*disc.rate);
+  const total = subtotal-discAmount;
+  const methodLabel = {cash:'Cash / COD', qris:'QRIS', dana:'DANA (085703635357 a.n Krista Sekar Ayu)', gopay:'GoPay (085703635357 a.n Krista Sekar Ayu)'}[selectedMethod];
+
+  let items = Object.entries(cart).map(([id,qty])=>{
+    const p = products.find(x=>x.id===id);
+    return `- ${p.name} x${qty} = ${formatRp(p.price*qty)}`;
+  }).join('\n');
+
+  let msg = `*PESANAN BARU - MOONBYTE COLLECTION*\n\n`;
+  msg += `*Nama:* ${name}\n`;
+  msg += `*Alamat:* ${address}\n`;
+  msg += `*No. HP:* ${phone}\n\n`;
+  msg += `*Detail Produk:*\n${items}\n\n`;
+  msg += `Subtotal: ${formatRp(subtotal)}\n`;
+  msg += `${disc.label}: -${formatRp(discAmount)}\n`;
+  msg += `*Total: ${formatRp(total)}*\n\n`;
+  msg += `*Metode Pembayaran:* ${methodLabel}\n\n`;
+  msg += `Bukti pembayaran akan saya kirimkan bersamaan dengan pesan ini. Terima kasih Moonbyte Collection! ✨`;
+
+  const url = `https://wa.me/6285703635357?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+});
+
+/* ============ NAV / MOBILE MENU ============ */
+document.getElementById('menuToggle').addEventListener('click', ()=>{
+  document.getElementById('sidebar').classList.toggle('open');
+});
+document.querySelectorAll('.nav-link').forEach(link=>{
+  link.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+    link.classList.add('active');
+    document.getElementById('sidebar').classList.remove('open');
+  });
+});
+
+/* ============ HERO SCROLL FLOAT ANIMATION ============ */
+let lastScroll = window.scrollY;
+window.addEventListener('scroll', ()=>{
+  const heroInner = document.getElementById('heroInner');
+  const rect = document.getElementById('beranda').getBoundingClientRect();
+  if(rect.bottom > 0 && rect.top < window.innerHeight){
+    const delta = window.scrollY - lastScroll;
+    const offset = Math.max(-18, Math.min(18, rect.top * 0.06));
+    heroInner.style.transform = `translateY(${offset}px)`;
+  }
+  lastScroll = window.scrollY;
+});
+
+/* ============ INIT ============ */
+renderGrid();
+renderSlider();
+updateCartUI();
+</script>
+</body>
+</html>
